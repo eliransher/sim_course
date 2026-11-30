@@ -20,3 +20,8 @@ assignments/*/pkls/
 
 # local only
 general/
+
+# Jupyter "Make a Copy" duplicates, PowerPoint autosave/temp files
+*-Copy*.ipynb
+*\[Autosaved\]*
+ppt*.tmp
