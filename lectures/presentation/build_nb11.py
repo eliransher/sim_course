@@ -142,13 +142,13 @@ d.content(
 
 d.figure_text(
     "מדד השגיאה",
-    formula("sae", [r"SAE = \sum_{k \geq 0} \left|\, \pi_k - \hat{\pi}_k \,\right|"], fontsize=40),
+    formula("tv", [r"TV = \frac{1}{2}\,\sum_{k \geq 0} \left|\, \pi_k - \hat{\pi}_k \,\right|"], fontsize=40),
     [
-        ("סכום השגיאות המוחלטות", "לכל מספר לקוחות — כמה ההסתברות מהסימולציה עם ההתאמה רחוקה מהאמיתית."),
+        ("מרחק TV", "לכל מספר לקוחות — כמה ההסתברות מהסימולציה עם ההתאמה רחוקה מהאמיתית. סוכמים את ההפרשים המוחלטים, ומחלקים ב-2."),
         ("אפס", "התאמה מושלמת."),
-        ("שתיים", "הערך המקסימלי — שתי התפלגויות שאין ביניהן שום חפיפה."),
+        ("אחת", "הערך המקסימלי — שתי התפלגויות שאין ביניהן שום חפיפה."),
     ],
-    kicker="Sum of absolute errors",
+    kicker="Total Variation (TV) distance",
     img_h=1.4,
 )
 
@@ -176,14 +176,14 @@ d.figure(
 
 d.table(
     "התוצאות",
-    ["Distribution", "SCV", "Mean wait", "Error", "SAE"],
+    ["Distribution", "SCV", "Mean wait", "Error", "TV"],
     [["True (43 phases)", "0.29", "5.81", "—", "—"],
-     ["Exponential", "1.00", "9.07", "+56%", "0.281"],
-     ["PH, 5 phases", "0.46", "6.61", "+14%", "0.079"],
-     ["PH, 10 phases", "0.35", "6.12", "+5%", "0.034"],
-     ["PH, 15 phases", "0.30", "5.91", "+2%", "0.017"],
-     ["PH, 20 phases", "0.29", "5.85", "+0.7%", "0.014"]],
-    kicker="Mean wait: exact formula from each fit · SAE: from simulation",
+     ["Exponential", "1.00", "9.07", "+56%", "0.141"],
+     ["PH, 5 phases", "0.46", "6.61", "+14%", "0.040"],
+     ["PH, 10 phases", "0.35", "6.12", "+5%", "0.017"],
+     ["PH, 15 phases", "0.30", "5.91", "+2%", "0.009"],
+     ["PH, 20 phases", "0.29", "5.85", "+0.7%", "0.007"]],
+    kicker="Mean wait: exact formula from each fit · TV: from simulation",
     note="לכל ההתאמות אותה תוחלת. ההבדל כולו במקדם השונות — וההתאמה המעריכית טועה ב-56% בזמן ההמתנה.",
     col_w=2.3,
     row_h=0.5,
