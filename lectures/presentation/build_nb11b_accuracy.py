@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Insert three slides into deck 11b after slide 24 ('השוואה 2: התלות'):
 how accurate is each fit? TV of the marginal distribution and the relative error of the
-eight autocorrelations, for the lecture fits and as the trace length grows.
+eight autocorrelations (absolute error), for the lecture fits and as the trace length grows.
 Numbers: assets/sim_scripts/analyze_nb11b_accuracy.py, figure: draw_nb11b_accuracy.py.
 One-shot: rerunning inserts the slides again. Afterwards run add_fade_animations.py on the deck.
 Usage: python build_nb11b_accuracy.py <temp_dir> [output_path]  (default: overwrite the deck)
@@ -15,7 +15,7 @@ from deck10_insert import transplant, renumber_footers
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = os.path.join(HERE, "assets", "nb11b")
-DECK = os.path.join(HERE, "notebook_11b_MAP_fitting.pptx")
+DECK = os.environ.get("NB11B_BASE", os.path.join(HERE, "notebook_11b_MAP_fitting.pptx"))
 INSERT_AFTER = 24
 TMP = os.path.join(sys.argv[1], "nb11b_accuracy_tmp.pptx")
 T = pickle.load(open(os.path.join(A, "accuracy_table.pkl"), "rb"))
@@ -30,20 +30,20 @@ d.figure_text(
     os.path.join(A, "formulas", "accuracy.png"),
     [
         ("הצורה", "המרחק בין ההתפלגות השולית של המודל לבין האמיתית. 0 — זהות, 1 — שונות לגמרי."),
-        ("התלות", "השגיאה היחסית בכל אחד משמונת מקדמי האוטו־קורלציה, בממוצע."),
+        ("התלות", "ההפרש המוחלט בכל אחד משמונת מקדמי האוטו־קורלציה, בממוצע. לא יחסי: כשמקדם קטן מאוד, גם הפרש זניח הוא שגיאה יחסית ענקית."),
         ("לא המטריצות", "שני מודלים עם מטריצות שונות לגמרי יכולים לתאר בדיוק אותו תהליך — לכן משווים את מה שהמודל מתאר."),
     ],
     kicker="Accuracy: marginal distribution + autocorrelations",
     img_h=1.7,
 )
 
-rows = [[name, f"{T[name]['tv']:.3f}", pct(T[name]['corr_err'])] for name in ["PH-8", "MAP-2", "MAP-4", "MAP-6", "MAP-8"]]
+rows = [[name, f"{T[name]['tv']:.3f}", f"{T[name]['corr_err']:.3f}"] for name in ["PH-8", "MAP-2", "MAP-4", "MAP-6", "MAP-8"]]
 d.table(
     "המדדים לכל התאמה",
     ["Model", "TV of the marginal", "Autocorrelation error"],
     rows,
-    kicker="Against the true process  ·  autocorrelation error = mean relative error of the 8 coefficients",
-    note="התפלגות הפאזה מדויקת בצורה — אבל מפספסת את כל התלות. בשמונה שלבים, שגיאה של כחמישית בתלות.",
+    kicker="Against the true process  ·  autocorrelation error = mean absolute error of the 8 coefficients",
+    note="התפלגות הפאזה מדויקת בצורה — אבל מפספסת את כל התלות. ככל שמוסיפים שלבים, השגיאה בתלות קטנה.",
     col_w=3.0, row_h=0.55,
 )
 
@@ -52,8 +52,8 @@ d.figure(
     "האם יותר נתונים משפרים את ההתאמה?",
     os.path.join(A, "accuracy_conv.png"),
     kicker="10 fresh traces for each length  ·  fitted with 8 and with 9 phases",
-    note=f"עם 9 שלבים, כמו בתהליך האמיתי, השגיאות יורדות כמו אחד חלקי שורש מספר הזמנים — עד {pct(e9[-1])} בתלות. "
-         f"עם 8 שלבים השגיאה בתלות נשארת כ־{pct(e8[-1])} — המודל קטן מדי, ויותר נתונים לא יעזרו.",
+    note=f"עם 9 שלבים, כמו בתהליך האמיתי, השגיאה בתלות יורדת — ונשארת מתחת לרעש של אומדן מהנתונים. "
+         f"עם 8 שלבים היא נשארת כ־{e8[-1]:.2f}, הרבה מעל הרעש — המודל קטן מדי, ויותר נתונים לא יעזרו.",
     max_h=3.7,
 )
 d.save(TMP)

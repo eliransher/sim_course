@@ -2,7 +2,7 @@
 
 Two measures, against the true process:
   * TV between the marginal density of one interval in the fit and in the truth
-  * mean relative error of the eight autocorrelation coefficients (lags 1-2, powers 1-2)
+  * mean absolute error of the eight autocorrelation coefficients (lags 1-2, powers 1-2)
 Part 1 ("table"): the fits of the lecture (assets/nb11b/fits.pkl).
 Part 2 ("conv <orders>"): fit MAPs with the given Erlang orders to 10 fresh traces of
 500, 2000, 8000, 32000 intervals from the true process, and measure both errors.
@@ -52,16 +52,16 @@ def map_pdf(D0, D1):
 D0_T, D1_T = erchmm_to_map(T_ORD, T_RATE, T_P)
 PDF_T, CORR_T = map_pdf(D0_T, D1_T), corr8(D0_T, D1_T)
 tv = lambda f: 0.5 * np.sum(np.abs(f - PDF_T)) * (GRID[1] - GRID[0])
-rel = lambda c: np.mean(np.abs(c / CORR_T - 1))
+err = lambda c: np.mean(np.abs(c - CORR_T))
 
 if sys.argv[1] == "table":
     fits = pkl.load(open(os.path.join(OUT, "fits.pkl"), "rb"))
     res = {}
     for name, f in fits.items():
         if f["kind"] == "PH":
-            res[name] = dict(tv=tv(pdf(f["alpha"], f["A"])), corr_err=1.0)
+            res[name] = dict(tv=tv(pdf(f["alpha"], f["A"])), corr_err=err(np.zeros(8)))
         else:
-            res[name] = dict(tv=tv(map_pdf(f["D0"], f["D1"])), corr_err=rel(corr8(f["D0"], f["D1"])))
+            res[name] = dict(tv=tv(map_pdf(f["D0"], f["D1"])), corr_err=err(corr8(f["D0"], f["D1"])))
         print(name, res[name], flush=True)
     pkl.dump(res, open(os.path.join(OUT, "accuracy_table.pkl"), "wb"))
 else:
@@ -73,7 +73,7 @@ else:
         for k in range(REP):
             x, _ = sample_erchmm(T_ORD, T_RATE, T_P, n, rng, rng.choice(2, p=[2 / 3, 1 / 3]))
             F0, F1 = MAPFromTrace(x, orders, retlogli=False)
-            tv_err[a, k], corr_err[a, k] = tv(map_pdf(F0, F1)), rel(corr8(F0, F1))
+            tv_err[a, k], corr_err[a, k] = tv(map_pdf(F0, F1)), err(corr8(F0, F1))
         print(orders, n, tv_err[a].mean(), corr_err[a].mean(), flush=True)
     pkl.dump(dict(orders=orders, sizes=SIZES, tv=tv_err, corr=corr_err),
              open(os.path.join(OUT, "accuracy_conv_%s.pkl" % "".join(map(str, orders))), "wb"))
