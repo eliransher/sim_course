@@ -3,6 +3,8 @@
 Two measures, against the true process:
   * TV between the marginal density of one interval in the fit and in the truth
   * mean absolute error of the eight autocorrelation coefficients (lags 1-2, powers 1-2)
+  * log-likelihood gap: log-likelihood per interval of the true process minus that of the fit,
+    on 10,000 fresh intervals that the fits never saw (0 = as good as the truth)
 Part 1 ("table"): the fits of the lecture (assets/nb11b/fits.pkl).
 Part 2 ("conv <orders>"): fit MAPs with the given Erlang orders to 10 fresh traces of
 500, 2000, 8000, 32000 intervals from the true process, and measure both errors.
@@ -17,7 +19,7 @@ ROOT = r"C:\Users\Eshel\workspace\sim_course"
 sys.path[:0] = [ROOT + r"\code", ROOT + r"\code\butools2\Python", os.path.dirname(os.path.abspath(__file__))]
 import butools
 butools.verbose = False
-from butools.fitting import MAPFromTrace
+from butools.fitting import MAPFromTrace, LikelihoodFromTrace
 from butools.map import MarginalMomentsFromMAP, LagkJointMomentsFromMAP, MarginalDistributionFromMAP
 from fit_nb11b import erchmm_to_map, sample_erchmm
 
@@ -56,12 +58,19 @@ err = lambda c: np.mean(np.abs(c - CORR_T))
 
 if sys.argv[1] == "table":
     fits = pkl.load(open(os.path.join(OUT, "fits.pkl"), "rb"))
+    rng = np.random.default_rng(77)
+    fresh, _ = sample_erchmm(T_ORD, T_RATE, T_P, 10_000, rng, rng.choice(2, p=[2 / 3, 1 / 3]))
+    ll = lambda D0, D1: LikelihoodFromTrace(fresh, np.matrix(D0), np.matrix(D1))
+    ll_true = ll(D0_T, D1_T)
     res = {}
     for name, f in fits.items():
         if f["kind"] == "PH":
-            res[name] = dict(tv=tv(pdf(f["alpha"], f["A"])), corr_err=err(np.zeros(8)))
+            A = np.asarray(f["A"], float)
+            res[name] = dict(tv=tv(pdf(f["alpha"], A)), corr_err=err(np.zeros(8)),
+                             ll_gap=ll_true - ll(A, np.outer(-A.sum(1), np.ravel(f["alpha"]))))
         else:
-            res[name] = dict(tv=tv(map_pdf(f["D0"], f["D1"])), corr_err=err(corr8(f["D0"], f["D1"])))
+            res[name] = dict(tv=tv(map_pdf(f["D0"], f["D1"])), corr_err=err(corr8(f["D0"], f["D1"])),
+                             ll_gap=ll_true - ll(f["D0"], f["D1"]))
         print(name, res[name], flush=True)
     pkl.dump(res, open(os.path.join(OUT, "accuracy_table.pkl"), "wb"))
 else:

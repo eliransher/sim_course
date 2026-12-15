@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Insert three slides into deck 11b after slide 24 ('השוואה 2: התלות'):
-how accurate is each fit? TV of the marginal distribution and the relative error of the
-eight autocorrelations (absolute error), for the lecture fits and as the trace length grows.
+"""Insert four slides into deck 11b after slide 24 ('השוואה 2: התלות'):
+how accurate is each fit? TV of the marginal distribution, absolute error of the eight
+autocorrelations, and the log-likelihood gap on fresh data (the whole process at once),
+for the lecture fits; and the first two as the trace length grows.
 Numbers: assets/sim_scripts/analyze_nb11b_accuracy.py, figure: draw_nb11b_accuracy.py.
 One-shot: rerunning inserts the slides again. Afterwards run add_fade_animations.py on the deck.
 Usage: python build_nb11b_accuracy.py <temp_dir> [output_path]  (default: overwrite the deck)
@@ -37,14 +38,27 @@ d.figure_text(
     img_h=1.7,
 )
 
-rows = [[name, f"{T[name]['tv']:.3f}", f"{T[name]['corr_err']:.3f}"] for name in ["PH-8", "MAP-2", "MAP-4", "MAP-6", "MAP-8"]]
+d.figure_text(
+    "מדד שלישי: הנראות של כל הסדרה",
+    os.path.join(A, "formulas", "loglik.png"),
+    [
+        ("כל התהליך בבת אחת", "הצפיפות של כל הסדרה, לפי הסדר — הצורה וכל סוגי התלות, בין זמנים קרובים ורחוקים."),
+        ("מה שני המדדים לא רואים", "הם בודקים רק כמה מאפיינים שבחרנו: זמן בודד, וזוגות במרחק 1 או 2. מודל יכול לעמוד בהם ולפספס, למשל, תלות רחוקה יותר."),
+        ("על נתונים חדשים", "מחשבים על זמנים שלא השתמשנו בהם בהתאמה. בלי התהליך האמיתי — משווים בין המודלים: גבוה יותר עדיף."),
+        ("המחיר", "מספר אחד — הוא לא אומר מה בדיוק לא בסדר. לכן משתמשים בו יחד עם שני המדדים האחרים."),
+    ],
+    kicker="Log-likelihood per interval  ·  10,000 fresh intervals  ·  gap 0 = as good as the true process",
+    img_h=1.5,
+)
+
+rows = [[name, f"{T[name]['tv']:.3f}", f"{T[name]['corr_err']:.3f}", f"{T[name]['ll_gap']:.3f}"] for name in ["PH-8", "MAP-2", "MAP-4", "MAP-6", "MAP-8"]]
 d.table(
     "המדדים לכל התאמה",
-    ["Model", "TV of the marginal", "Autocorrelation error"],
+    ["Model", "TV of the marginal", "Autocorrelation error", "Log-likelihood gap"],
     rows,
-    kicker="Against the true process  ·  autocorrelation error = mean absolute error of the 8 coefficients",
-    note="התפלגות הפאזה מדויקת בצורה — אבל מפספסת את כל התלות. ככל שמוסיפים שלבים, השגיאה בתלות קטנה.",
-    col_w=3.0, row_h=0.55,
+    kicker="Against the true process  ·  mean absolute error of the 8 autocorrelations  ·  log-likelihood gap on fresh data",
+    note="לפי הצורה בלבד, התפלגות הפאזה היא הטובה ביותר. הנראות, שרואה את כל התהליך, מגלה שהיא רחוקה מאוד מהאמת.",
+    col_w=2.7, row_h=0.55,
 )
 
 e8, e9 = C8["corr"].mean(1), C9["corr"].mean(1)
