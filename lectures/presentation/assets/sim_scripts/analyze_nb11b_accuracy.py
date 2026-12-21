@@ -62,15 +62,19 @@ if sys.argv[1] == "table":
     fresh, _ = sample_erchmm(T_ORD, T_RATE, T_P, 10_000, rng, rng.choice(2, p=[2 / 3, 1 / 3]))
     ll = lambda D0, D1: LikelihoodFromTrace(fresh, np.matrix(D0), np.matrix(D1))
     ll_true = ll(D0_T, D1_T)
+    print("true process, fresh data:", ll_true)
     res = {}
     for name, f in fits.items():
         if f["kind"] == "PH":
             A = np.asarray(f["A"], float)
             res[name] = dict(tv=tv(pdf(f["alpha"], A)), corr_err=err(np.zeros(8)),
-                             ll_gap=ll_true - ll(A, np.outer(-A.sum(1), np.ravel(f["alpha"]))))
+                             ll_fresh=ll(A, np.outer(-A.sum(1), np.ravel(f["alpha"]))))
+            res[name]["ll_fit"] = f["logli"]; res[name]["ll_gap"] = ll_true - res[name]["ll_fresh"]
         else:
             res[name] = dict(tv=tv(map_pdf(f["D0"], f["D1"])), corr_err=err(corr8(f["D0"], f["D1"])),
-                             ll_gap=ll_true - ll(f["D0"], f["D1"]))
+                             ll_fresh=ll(f["D0"], f["D1"]))
+        res[name]["ll_fit"] = f["logli"]                     # per interval, on the fitting trace
+        res[name]["ll_gap"] = ll_true - res[name]["ll_fresh"]  # kept for reference only (needs the truth)
         print(name, res[name], flush=True)
     pkl.dump(res, open(os.path.join(OUT, "accuracy_table.pkl"), "wb"))
 else:
