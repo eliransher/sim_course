@@ -1,4 +1,4 @@
-"""Draw renewal_acf.png and renewal_shuffle.png from renewal_test.pkl (analyze_nb11b_renewal.py)."""
+"""Draw renewal_acf.png and renewal_sum.png from renewal_test.pkl (analyze_nb11b_renewal.py)."""
 import os, pickle as pkl
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
@@ -24,14 +24,15 @@ for ax, (k, name) in zip(axs, NAMES):
 axs[0].set_ylabel("estimated autocorrelation", fontsize=12); axs[0].legend(frameon=False, fontsize=11, loc="upper right")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "renewal_acf.png"), dpi=200, bbox_inches="tight", facecolor="white"); plt.close(fig)
 
+thr = R["thr_sum"]; bins = np.linspace(-0.3, 0.75, 43)
 fig, axs = plt.subplots(1, 2, figsize=(13, 3.9), sharey=True)
-for ax, (k, name) in zip(axs, NAMES):
+for ax, (k, name), proc in zip(axs, NAMES, ("no dependence", "weak, long dependence")):
     r = R[k]
-    ax.hist(r["null"], bins=np.linspace(-0.35, 0.4, 46), color="#9CA3AF", label="1,000 shuffles of this trace")
-    ax.axvline(r["sum"], color="#0F766E", lw=3, label="the trace itself")
-    n_above = int(round(r["frac_above"] * len(r["null"])))
-    ax.set_title(f"{name}:  {n_above} of {len(r['null']):,} shuffles reach {r['sum']:.3f}", fontsize=13)
-    ax.set_xlabel("sum of the autocorrelations, lags 1-20", fontsize=12); clean(ax)
-axs[0].set_ylabel("number of shuffles", fontsize=12); axs[0].legend(frameon=False, fontsize=11, loc="upper left")
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "renewal_shuffle.png"), dpi=200, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    ax.axvspan(-thr, thr, color="#D1D5DB", alpha=0.7, lw=0, label=r"$\pm 2\sqrt{20}/\sqrt{n}$")
+    ax.hist(r["sums"], bins=bins, color="#9CA3AF", label="1,000 traces of the process")
+    ax.axvline(r["sum"], color="#0F766E", lw=3, label="the trace from the previous slide")
+    ax.set_title(f"{name}'s process: {proc}\n{r['detect_sum']:.1%} of 1,000 traces have a sum outside the band", fontsize=13)
+    ax.set_xlabel("sum of the estimated autocorrelations, lags 1-20", fontsize=12); clean(ax)
+axs[0].set_ylabel("number of traces", fontsize=12); axs[0].legend(frameon=False, fontsize=10.5, loc="upper right")
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "renewal_sum.png"), dpi=200, bbox_inches="tight", facecolor="white"); plt.close(fig)
 print("positive lags:", {k: int((R[k]["acf"] > 0).sum()) for k, _ in NAMES})
