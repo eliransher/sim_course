@@ -38,3 +38,17 @@ for s in ("top", "right"): ax.spines[s].set_visible(False)
 ax.legend(frameon=False, fontsize=11, loc="upper right")
 ax.text(39.5, 0.035, "MAP with 2 states and PH: 0 at every lag", ha="right", fontsize=10.5, color="#6B7280")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "longcorr_11.png"), dpi=200, bbox_inches="tight", facecolor="white")
+
+# lags 1-20 of the models used in the queue experiment (deck slide after 'הניסוי')
+fig, ax = plt.subplots(figsize=(10.5, 4.2))
+L20 = L[:20]
+for k, st in STY.items():
+    v = np.asarray(R[p][k])[:20]
+    ax.plot(L20, v, marker="o", ms=4.5, label=f"{k}  (sum of lags 1-20: {v.sum():.2f})", **st)
+ax.axhline(0, color="#9CA3AF", lw=2, ls="-", label="PH and MAP-2  (0 at every lag)", zorder=1)
+ax.set_xlabel("lag", fontsize=13); ax.set_xticks([1, 5, 10, 15, 20]); ax.set_xlim(0.5, 20.5)
+ax.set_ylabel(r"corr$(X_t,\ X_{t+L})$", fontsize=13)
+ax.tick_params(labelsize=11); ax.grid(alpha=0.25)
+for s in ("top", "right"): ax.spines[s].set_visible(False)
+ax.legend(frameon=False, fontsize=11, loc="upper right")
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "queue_models_acf20.png"), dpi=200, bbox_inches="tight", facecolor="white")
