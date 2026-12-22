@@ -19,9 +19,12 @@ for ax, (k, name) in zip(axs, NAMES):
     ax.axhspan(-band, band, color="#D1D5DB", alpha=0.7, lw=0, label=r"$\pm 2/\sqrt{n}$")
     ax.bar(L, a, color=np.where(a > 0, "#0F766E", "#B45309"), width=0.7)
     ax.axhline(0, color="#6B7280", lw=0.8)
-    ax.set_title(f"{name}:  lag-1 estimate {a[0]:.3f},  sum of lags 1-20 = {a.sum():.3f}", fontsize=13)
+    tr = R["true_D"] if k == "D" else np.zeros(len(L))
+    ax.plot(L, tr, color="#111827", lw=2.2, marker="o", ms=4, zorder=5, label="true autocorrelation")
+    ttl = "true value 0 at every lag" if k == "R" else f"true value {tr[0]:.3f} at lag 1, {tr[-1]:.3f} at lag 20 (sum {tr.sum():.2f})"
+    ax.set_title(f"{name}:  lag-1 estimate {a[0]:.3f},  sum of lags 1-20 = {a.sum():.3f}\n{ttl}", fontsize=12.5)
     ax.set_xlabel("lag", fontsize=12); ax.set_xticks([1, 5, 10, 15, 20]); clean(ax)
-axs[0].set_ylabel("estimated autocorrelation", fontsize=12); axs[0].legend(frameon=False, fontsize=11, loc="upper right")
+axs[0].set_ylabel("estimated autocorrelation", fontsize=12); axs[0].legend(frameon=False, fontsize=10.5, loc="lower right", ncol=2)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "renewal_acf.png"), dpi=200, bbox_inches="tight", facecolor="white"); plt.close(fig)
 
 thr = R["thr_sum"]; bins = np.linspace(-0.3, 0.75, 43)

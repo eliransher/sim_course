@@ -45,8 +45,8 @@ d.figure(
     os.path.join(A, "renewal_acf.png"),
     kicker="Two traces of 5,000 intervals  ·  same marginal distribution  ·  estimated autocorrelations, lags 1–20",
     note=f"בשתיהן האומדן במרחק 1 בתוך הפס ({a['acf'][0]:.3f} ו־{b['acf'][0]:.3f}). אבל בסדרה הימנית {pos(b)} מתוך 20 המקדמים חיוביים, "
-         f"והסכום שלהם {b['sum']:.2f} — לעומת {a['sum']:.2f} בשמאלית.",
-    max_h=3.6,
+         f"והסכום שלהם {b['sum']:.2f} — לעומת {a['sum']:.2f} בשמאלית. הקו השחור: הקורלציה האמיתית — אפס בשמאלית, ובימנית {R['true_D'][0]:.3f} שיורדת לאט ל־{R['true_D'][-1]:.3f}.",
+    max_h=3.7,
 )
 d.content(
     "למה הסכום עובד?",

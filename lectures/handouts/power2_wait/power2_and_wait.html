@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>קורלציה בחזקה שנייה וזמן ההמתנה</title>
+<style>
+@page { size: A4; margin: 16mm 15mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.55; color: #1f2937; }
+h1 { color: #134e4a; font-size: 19pt; margin: 0 0 4px; }
+.sub { color: #0f766e; margin-bottom: 14px; }
+h2 { color: #134e4a; font-size: 13.5pt; border-bottom: 2px solid #0f766e; padding-bottom: 2px; margin: 18px 0 8px; break-after: avoid; }
+p { margin: 6px 0; }
+.box { background: #ecfdf5; border-right: 4px solid #0f766e; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+.warn { background: #fff7ed; border-right: 4px solid #b45309; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+table { border-collapse: collapse; margin: 8px auto; break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 4px 10px; text-align: center; }
+th { background: #134e4a; color: white; font-weight: 600; }
+td.hi { background: #fde68a; font-weight: 700; }
+table.m th { background: #e2e8f0; color: #1f2937; }
+.trio { display: flex; gap: 18px; justify-content: center; }
+.trio div { text-align: center; }
+.cap { font-size: 9.5pt; color: #475569; text-align: center; margin-top: -2px; }
+img { display: block; margin: 6px auto; }
+.ltr { direction: ltr; unicode-bidi: embed; }
+.f { direction: ltr; text-align: center; font-family: "Cambria Math", Cambria, serif; font-size: 13pt; margin: 8px 0; }
+.fig { break-inside: avoid; }
+</style></head><body>
+
+<h1>קורלציה בחזקה שנייה וזמן ההמתנה</h1>
+<div class="sub">דוגמה לשיעור 11ב: למה קורלציה חזקה יותר בחזקה השנייה באה כאן עם המתנה <b>קצרה</b> יותר?</div>
+
+<h2>1. השאלה</h2>
+<p>בשקף 14 השווינו שני תהליכי הגעה עם <b>אותה היסטוגרמה</b> ועם <b>אותה קורלציה רגילה</b> בין זמנים סמוכים
+(<span class="ltr">ρ(1,1) = 0.14</span>). ההבדל היחיד בין המקדמים הוא בחזקה השנייה:</p>
+<table><tr><th></th><th>A: קצרים ברצף</th><th>B: ארוכים ברצף</th><th>C: בלי תלות</th></tr>
+<tr><th class="ltr">ρ(1,1)</th><td>0.14</td><td>0.14</td><td>0</td></tr>
+<tr><th class="ltr">ρ(2,2)</th><td>0.015</td><td><b>0.084</b></td><td>0</td></tr>
+<tr><th>המתנה ממוצעת (נצילות 0.85)</th><td><b>14.7</b></td><td>8.1</td><td>6.6</td></tr></table>
+<p>בתהליך B הקורלציה בחזקה השנייה גדולה פי 6, אבל ההמתנה בו כמעט <b>חצי</b> מזו של A. זה נראה מפתיע, כי למדנו שתלות מגדילה תורים.
+בדף הזה נראה שזה לא מפתיע: החזקה השנייה לא אומרת <b>כמה</b> תלות יש, אלא <b>איפה</b> היא יושבת.</p>
+
+<h2>2. הדוגמה</h2>
+<p>בכל שלושת התהליכים כל זמן בין הגעות מגיע מאחד משלושה "סוגים":</p>
+<table><tr><th>סוג</th><th>התפלגות</th><th>תוחלת</th><th>שכיחות</th></tr>
+<tr><td>קצר</td><td class="ltr">Erlang(4)</td><td>0.3</td><td>50%</td></tr>
+<tr><td>בינוני</td><td class="ltr">Erlang(4)</td><td>1.5</td><td>35%</td></tr>
+<tr><td>ארוך</td><td class="ltr">Erlang(2)</td><td>3.0</td><td>15%</td></tr></table>
+<p>השכיחויות זהות בשלושת התהליכים, ולכן גם ההיסטוגרמה זהה (תוחלת 1.125, <span class="ltr">SCV = 1.42</span>).
+מה שמשתנה הוא <b>מה בא אחרי מה</b>: ההסתברות שהזמן הבא יהיה מכל סוג, בהינתן הסוג של הזמן הנוכחי:</p>
+<div class="trio">
+<div><b>A: קצרים ברצף</b><table class="m"><tr><th>מ \ אל</th><th>קצר</th><th>בינוני</th><th>ארוך</th></tr><tr><th>קצר</th><td class="hi">0.85</td><td class="">0.00</td><td class="">0.15</td></tr><tr><th>בינוני</th><td class="">0.00</td><td class="hi">0.85</td><td class="">0.15</td></tr><tr><th>ארוך</th><td class="">0.50</td><td class="">0.35</td><td class="">0.15</td></tr></table></div>
+<div><b>B: ארוכים ברצף</b><table class="m"><tr><th>מ \ אל</th><th>קצר</th><th>בינוני</th><th>ארוך</th></tr><tr><th>קצר</th><td class="hi">0.56</td><td class="">0.35</td><td class="">0.09</td></tr><tr><th>בינוני</th><td class="">0.50</td><td class="hi">0.41</td><td class="">0.09</td></tr><tr><th>ארוך</th><td class="">0.31</td><td class="">0.22</td><td class="hi">0.47</td></tr></table></div>
+<div><b>C: בלי תלות</b><table class="m"><tr><th>מ \ אל</th><th>קצר</th><th>בינוני</th><th>ארוך</th></tr><tr><th>קצר</th><td class="hi">0.50</td><td class="">0.35</td><td class="">0.15</td></tr><tr><th>בינוני</th><td class="">0.50</td><td class="">0.35</td><td class="">0.15</td></tr><tr><th>ארוך</th><td class="">0.50</td><td class="">0.35</td><td class="">0.15</td></tr></table></div></div>
+<p class="cap">שורה = הסוג של הזמן הנוכחי, עמודה = הסוג של הזמן הבא.</p>
+<p>ב-A זמן קצר נשאר קצר בהסתברות 0.85 (לעומת 0.50 בלי תלות): הקצרים באים ב<b>רצפים</b> ארוכים (וגם הבינוניים: ב-A קצר ובינוני אף פעם לא מתחלפים ישירות).
+ב-B דווקא הארוכים "דביקים": זמן ארוך נשאר ארוך בהסתברות 0.47 (לעומת 0.15). כך נראות 70 ההגעות הראשונות בכל תהליך:</p>
+<div class="fig"><img src="figs/timeline.png" style="width:100%"><p class="cap">כל קו הוא הגעה, בצבע הסוג של הזמן שהסתיים בה. ב-A רואים "התפרצויות" ארוכות של קווים אדומים צפופים.</p></div>
+
+<h2>3. מה החזקה השנייה מודדת</h2>
+<p>כשמעלים בריבוע, הזמנים הארוכים מקבלים כמעט את כל המשקל. כמה תורם כל סוג לתוחלת של <span class="ltr">X</span> ושל <span class="ltr">X²</span>:</p>
+<table><tr><th></th><th>קצר</th><th>בינוני</th><th>ארוך</th></tr>
+<tr><th class="ltr">E[X]</th><td>13%</td><td>47%</td><td>40%</td></tr>
+<tr><th class="ltr">E[X²]</th><td><b>2%</b></td><td>32%</td><td><b>66%</b></td></tr></table>
+<div class="box">בחזקה השנייה לזמנים הקצרים יש רק 2% מהמשקל. לכן <span class="ltr">ρ(2,2)</span> כמעט <b>עיוור</b> לתלות בין זמנים קצרים,
+ורואה בעיקר תלות בין זמנים ארוכים. זה מסביר את הטבלה: ב-A התלות היא בין הקצרים, ולכן <span class="ltr">ρ(2,2)</span> קטן; ב-B היא בין הארוכים, ולכן הוא גדול.</div>
+
+<h2>4. למה הרצפים של הזמנים הקצרים הם שקובעים</h2>
+<p>זמן ההמתנה של כל לקוח נקבע מזה של הלקוח הקודם (נוסחת Lindley):</p>
+<p class="f">W<sub>n+1</sub> = max( W<sub>n</sub> + S<sub>n</sub> − X<sub>n+1</sub> , 0 )</p>
+<p>כאן <span class="ltr">S<sub>n</sub></span> הוא זמן השירות של הלקוח הקודם (בממוצע 0.96), ו-<span class="ltr">X<sub>n+1</sub></span> הזמן עד ההגעה הבאה. יש כאן <b>אי-סימטריה</b>:</p>
+<ul>
+<li><b>זמן קצר מגדיל את ההמתנה</b>, ואין לזה תקרה. רצף של זמנים קצרים מצטבר: כל זמן קצר מוסיף בממוצע כ-0.66.
+ב-A רצף של זמנים קצרים נמשך בממוצע <b>6.7</b> זמנים, ב-B רק 2.3, ובלי תלות 2.0.</li>
+<li><b>זמן ארוך מקטין את ההמתנה, אבל רק עד אפס.</b> אם התור כבר ריק, השרת פשוט מחכה, ואת הזמן הזה אי אפשר "לחסוך" להתפרצות הבאה.
+ב-B הזמן הארוך השני ברצף מגיע לעתים קרובות כשהתור כבר ריק, ולכן התלות בין הארוכים משנה פחות.</li></ul>
+<p>שימו לב: אחוז הזמן שהשרת פנוי זהה בשלושת התהליכים — 15%, כי הוא תמיד 1 פחות הנצילות.
+ההבדל הוא לא <b>כמה</b> זמן פנוי יש, אלא <b>מתי</b> הוא מגיע. בסימולציה (200,000 לקוחות, אותם זמני שירות לשלושת התהליכים), ההמתנה הממוצעת לפי סוג הזמן שקדם להגעה:</p>
+<table><tr><th>הזמן שלפני ההגעה</th><th>A</th><th>B</th><th>C</th></tr>
+<tr><th>קצר</th><td>18.6</td><td>9.1</td><td>7.1</td></tr><tr><th>בינוני</th><td>11.3</td><td>7.9</td><td>6.1</td></tr><tr><th>ארוך</th><td>13.8</td><td>5.9</td><td>5.2</td></tr></table>
+<p>ב-A לקוח שהגיע אחרי זמן קצר מחכה בממוצע 18.6: הוא נמצא בדרך כלל באמצע התפרצות. כך נראית ההמתנה לקוח אחרי לקוח:</p>
+<div class="fig"><img src="figs/waits.png" style="width:100%"><p class="cap">אותם זמני שירות בשלושת התהליכים. ב-A יש "הרים" גבוהים — כל אחד הוא רצף של זמנים קצרים.</p></div>
+
+<h2>5. זה נכון בכל רמת נצילות</h2>
+<div class="fig"><img src="figs/wait_vs_util.png" style="width:72%"></div>
+<table><tr><th>נצילות</th><th>A: קצרים ברצף</th><th>B: ארוכים ברצף</th><th>C: בלי תלות</th></tr>
+<tr><th>0.7</th><td>5.3</td><td>2.7</td><td>2.2</td></tr><tr><th>0.85</th><td>14.7</td><td>8.1</td><td>6.6</td></tr><tr><th>0.95</th><td>52.7</td><td>30.8</td><td>24.6</td></tr></table>
+<p class="cap">המתנה ממוצעת מדויקת (<span class="ltr">MAP/M/1</span>, שירות מעריכי).</p>
+
+<h2>6. מה לומדים מזה</h2>
+<div class="box">
+<p><b>זה לא מפתיע.</b> כש-<span class="ltr">ρ(1,1)</span> זהה, <span class="ltr">ρ(2,2)</span> גבוה אומר שהתלות יושבת בין הזמנים <b>הארוכים</b>, ולא בין הקצרים.
+התור נבנה מרצפים של זמנים קצרים, ולכן תלות בין הארוכים פוגעת פחות.</p>
+<p><b>החזקה השנייה לא מקטינה את ההמתנה.</b> גם ב-B מחכים יותר מאשר בלי תלות (8.1 לעומת 6.6). כל תלות חיובית עדיין מזיקה.</p>
+<p><b>ההשוואה הוגנת רק כש-<span class="ltr">ρ(1,1)</span> זהה.</b> בלי זה, <span class="ltr">ρ(2,2)</span> גבוה יכול לבוא גם עם המתנה גבוהה מאוד.</p>
+</div>
+<div class="warn"><b>ולמה זה חשוב בהתאמה:</b> <span class="ltr">ρ(1,1)</span> אומר <b>כמה</b> תלות יש, והחזקות האחרות אומרות <b>איפה</b> היא יושבת.
+שני תהליכים עם אותה היסטוגרמה ואותה <span class="ltr">ρ(1,1)</span> נתנו המתנה שונה כמעט פי 2. לכן תהליך הגעה מרקובי שמתאימים לנתונים צריך להתאים גם את החזקות הגבוהות — אחרת הוא עלול לשים את התלות במקום הלא נכון.</div>
+</body></html>
