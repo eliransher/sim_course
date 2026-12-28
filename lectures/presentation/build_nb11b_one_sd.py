@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Deck 11b: insert 'why the sd of an estimated correlation is 1/sqrt(n) under H0'
-right after 'למה פס של שתי סטיות תקן?'. One-shot; afterwards run add_fade_animations.py.
+right after 'למה פס של שתי סטיות תקן?'. If the slide is already in the deck it is replaced. Afterwards run add_fade_animations.py.
 Usage: python build_nb11b_one_sd.py <temp_dir> [deck_in] [deck_out]
 """
 import os, sys
@@ -30,8 +30,10 @@ sim = np.std(est)
 print("sd of the estimate: simulated %.5f, formula %.5f" % (sim, 1 / np.sqrt(n)))
 
 STEPS = [
-    ("האומדן הוא ממוצע", "מתקננים כל זמן: פחות הממוצע, חלקי סטיית התקן. האומדן הוא בערך ממוצע של מכפלות.",
-     r"\hat\rho_k\approx\frac{1}{n}\sum_t Z_t Z_{t+k}\,,\quad Z_t=\frac{X_t-\mu}{\sigma}"),
+    ("קורלציה היא תוחלת של מכפלה", "שונות משותפת חלקי מכפלת סטיות התקן. כל גורם מקבל סטיית תקן אחת — וכך הוא מתוקנן.",
+     r"\rho_k=E\left[\frac{X_t-\mu}{\sigma}\cdot\frac{X_{t+k}-\mu}{\sigma}\right]=E[Z_t Z_{t+k}]"),
+    ("האומדן הוא ממוצע", "תוחלת אומדים בעזרת ממוצע על כל הזוגות. מתוקנן: תוחלת 0 ושונות 1, לא בהכרח נורמלי.",
+     r"\hat\rho_k\approx\frac{1}{n}\sum_t Z_t Z_{t+k}"),
     ("התוחלת של מכפלה אחת", "לפי השערת האפס הזמנים בלתי תלויים, ולכן התוחלת מתפרקת למכפלה. לכל גורם תוחלת אפס.",
      r"E[Z_t Z_{t+k}]=E[Z_t]\,E[Z_{t+k}]=0"),
     ("השונות של מכפלה אחת", "גם כאן אי־התלות מפרקת את התוחלת. השונות של זמן מתוקנן היא 1.",
@@ -45,7 +47,7 @@ STEPS = [
 d = Deck(footer_label="שיעור 11ב · התאמת תהליכי הגעה")
 s = d._blank_slide()
 d._header(s, "Under H₀ (no dependence): SD of an estimated correlation ≈ 1/√n", TITLE)
-top, gap, bh = 2.05, 0.15, 0.81
+top, gap, bh = 2.0, 0.12, 0.69
 for i, (head, body, tex) in enumerate(STEPS):
     t = top + i * (bh + gap)
     d._panel(s, 0.5, t, 12.33, bh, color=PANEL if i % 2 == 0 else PANEL2)
@@ -54,18 +56,21 @@ for i, (head, body, tex) in enumerate(STEPS):
     k = 0.0030                       # one scale for all: same letter size in every row
     s.shapes.add_picture(img, Inches(0.7), Inches(t + (bh - h * k) / 2), Inches(w * k), Inches(h * k))
     print(i, "formula", round(w * k, 2), "x", round(h * k, 2))
-    set_text(d._box(s, 5.0, t + 0.03, 7.65, bh - 0.06),
+    set_text(d._box(s, 5.0, t + 0.01, 7.65, bh - 0.02),
              [[(f"{head}  ", {'size': 17, 'bold': True, 'color': NAVY})], [(body, {'size': 14, 'color': INK})]],
-             align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE, line=1.0, space_after=2)
+             align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE, line=1.0, space_after=0)
 d._footer(s)
 d.save(os.path.join(TMP, "nb11b_one_sd_tmp.pptx"))
 
 dst = Presentation(DECK_IN)
 txt = ["".join(sh.text_frame.text for sh in s.shapes if sh.has_text_frame) for s in dst.slides]
-assert not any(TITLE in t for t in txt)
+old = [i for i, t in enumerate(txt) if TITLE in t]; assert len(old) <= 1
 k = [i for i, t in enumerate(txt) if "למה פס של שתי סטיות תקן?" in t]; assert len(k) == 1
 src = Presentation(os.path.join(TMP, "nb11b_one_sd_tmp.pptx")); restyle(src)
 transplant(src, dst, k[0] + 1)
+if old:                              # the new slide pushed the old one one place further
+    lst = dst.slides._sldIdLst; sid = lst[old[0] + 1]
+    dst.part.drop_rel(sid.rId); lst.remove(sid)
 renumber_footers(dst, "שיעור 11ב")
 dst.save(DECK_OUT)
 print("deck 11b now has", len(dst.slides), "slides; new slide is", k[0] + 2)
